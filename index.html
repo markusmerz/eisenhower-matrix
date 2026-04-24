@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Focus Matrix</title>
   <meta name="description" content="Persönliche Eisenhower-Matrix" />
-  <meta name="theme-color" content="#0f0f0f" />
+  <meta name="theme-color" content="#f2f2f7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Focus Matrix" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -16,22 +16,22 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f0f0f;
-      --surface: #181818;
-      --surface2: #222222;
-      --border: rgba(255,255,255,0.08);
-      --border-strong: rgba(255,255,255,0.15);
-      --text: #f0ede8;
-      --text-muted: rgba(240,237,232,0.45);
-      --text-dim: rgba(240,237,232,0.25);
-      --q1-bg: #1a1208; --q1-border: #6b4c12; --q1-accent: #f5a623; --q1-tag: rgba(245,166,35,0.12);
-      --q2-bg: #091a14; --q2-border: #1a5c3a; --q2-accent: #34c77b; --q2-tag: rgba(52,199,123,0.12);
-      --q3-bg: #0d1220; --q3-border: #1a2e6b; --q3-accent: #5b8af5; --q3-tag: rgba(91,138,245,0.12);
-      --q4-bg: #16101a; --q4-border: #4a2d6b; --q4-accent: #a855f7; --q4-tag: rgba(168,85,247,0.12);
-      --radius: 14px;
-      --radius-sm: 8px;
-      --mono: 'DM Mono', monospace;
-      --sans: 'DM Sans', sans-serif;
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface2: #f2f2f7;
+      --border: rgba(0,0,0,0.08);
+      --border-strong: rgba(0,0,0,0.13);
+      --text: #1c1c1e;
+      --text-muted: rgba(28,28,30,0.5);
+      --text-dim: rgba(28,28,30,0.28);
+      --q1-bg: #fff8ee; --q1-border: rgba(255,149,0,0.25); --q1-accent: #f07800; --q1-tag: rgba(255,149,0,0.1);
+      --q2-bg: #eefaf3; --q2-border: rgba(52,199,89,0.25);  --q2-accent: #248a3d; --q2-tag: rgba(52,199,89,0.1);
+      --q3-bg: #eef4ff; --q3-border: rgba(0,122,255,0.2);   --q3-accent: #0055d4; --q3-tag: rgba(0,122,255,0.08);
+      --q4-bg: #f5f0ff; --q4-border: rgba(175,82,222,0.2);  --q4-accent: #8944ab; --q4-tag: rgba(175,82,222,0.1);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --mono: 'SF Mono', 'DM Mono', monospace;
+      --sans: -apple-system, 'SF Pro Display', 'DM Sans', sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { height: 100%; background: var(--bg); }
@@ -94,11 +94,11 @@
       font-size: 22px;
       cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
       z-index: 50;
       transition: transform 0.15s, box-shadow 0.15s;
     }
-    .add-fab:hover { transform: scale(1.06); box-shadow: 0 6px 32px rgba(0,0,0,0.6); }
+    .add-fab:hover { transform: scale(1.06); box-shadow: 0 6px 28px rgba(0,0,0,0.22); }
     .add-fab:active { transform: scale(0.96); }
 
     /* MATRIX GRID */
@@ -143,14 +143,14 @@
       border-radius: var(--radius);
       opacity: 0.4;
     }
-    .q1 { background: var(--q1-bg); border-color: rgba(107,76,18,0.4); }
-    .q1::before { background: radial-gradient(ellipse at 0% 0%, rgba(245,166,35,0.08) 0%, transparent 70%); }
-    .q2 { background: var(--q2-bg); border-color: rgba(26,92,58,0.4); }
-    .q2::before { background: radial-gradient(ellipse at 100% 0%, rgba(52,199,123,0.08) 0%, transparent 70%); }
-    .q3 { background: var(--q3-bg); border-color: rgba(26,46,107,0.4); }
-    .q3::before { background: radial-gradient(ellipse at 0% 100%, rgba(91,138,245,0.08) 0%, transparent 70%); }
-    .q4 { background: var(--q4-bg); border-color: rgba(74,45,107,0.4); }
-    .q4::before { background: radial-gradient(ellipse at 100% 100%, rgba(168,85,247,0.08) 0%, transparent 70%); }
+    .q1 { background: var(--q1-bg); border-color: var(--q1-border); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .q1::before { background: radial-gradient(ellipse at 0% 0%, rgba(255,149,0,0.07) 0%, transparent 70%); }
+    .q2 { background: var(--q2-bg); border-color: var(--q2-border); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .q2::before { background: radial-gradient(ellipse at 100% 0%, rgba(52,199,89,0.07) 0%, transparent 70%); }
+    .q3 { background: var(--q3-bg); border-color: var(--q3-border); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .q3::before { background: radial-gradient(ellipse at 0% 100%, rgba(0,122,255,0.07) 0%, transparent 70%); }
+    .q4 { background: var(--q4-bg); border-color: var(--q4-border); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .q4::before { background: radial-gradient(ellipse at 100% 100%, rgba(175,82,222,0.07) 0%, transparent 70%); }
 
     .q-meta { position: relative; z-index: 1; margin-bottom: 10px; }
     .q-action {
@@ -180,7 +180,7 @@
       align-items: flex-start;
       gap: 7px;
       padding: 7px 8px;
-      background: rgba(255,255,255,0.04);
+      background: rgba(0,0,0,0.03);
       border-radius: var(--radius-sm);
       border: 0.5px solid var(--border);
       cursor: pointer;
@@ -191,7 +191,7 @@
       from { opacity: 0; transform: translateY(-4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .task:hover { background: rgba(255,255,255,0.07); }
+    .task:hover { background: rgba(0,0,0,0.055); }
     .task.done { opacity: 0.4; }
     .task.done .task-text { text-decoration: line-through; }
 
@@ -251,7 +251,7 @@
     /* MODAL */
     .modal-backdrop {
       position: fixed; inset: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.35);
       backdrop-filter: blur(4px);
       z-index: 100;
       display: flex; align-items: flex-end; justify-content: center;
@@ -469,7 +469,7 @@ function render() {
   const total = allTasks.length;
   const done = allTasks.filter(t => t.done).length;
   const statsBar = document.getElementById('stats-bar');
-  const statDots = ['#f5a623','#34c77b','#5b8af5','#a855f7'];
+  const statDots = ['#f07800','#248a3d','#0055d4','#8944ab'];
   statsBar.innerHTML = QUADS.map((q,i) => {
     const n = allTasks.filter(t => t.quad === q.id).length;
     return `<div class="stat">
