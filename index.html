@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Focus Matrix</title>
+  <meta name="description" content="Persönliche Eisenhower-Matrix" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Focus Matrix" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #181818;
+      --surface2: #222222;
+      --border: rgba(255,255,255,0.08);
+      --border-strong: rgba(255,255,255,0.15);
+      --text: #f0ede8;
+      --text-muted: rgba(240,237,232,0.45);
+      --text-dim: rgba(240,237,232,0.25);
+      --q1-bg: #1a1208; --q1-border: #6b4c12; --q1-accent: #f5a623; --q1-tag: rgba(245,166,35,0.12);
+      --q2-bg: #091a14; --q2-border: #1a5c3a; --q2-accent: #34c77b; --q2-tag: rgba(52,199,123,0.12);
+      --q3-bg: #0d1220; --q3-border: #1a2e6b; --q3-accent: #5b8af5; --q3-tag: rgba(91,138,245,0.12);
+      --q4-bg: #16101a; --q4-border: #4a2d6b; --q4-accent: #a855f7; --q4-tag: rgba(168,85,247,0.12);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; background: var(--bg); }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      min-height: -webkit-fill-available;
+      overscroll-behavior: none;
+    }
+
+    /* LAYOUT */
+    #app { display: flex; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; }
+
+    header {
+      padding: env(safe-area-inset-top, 16px) 20px 0;
+      padding-top: max(env(safe-area-inset-top), 16px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      z-index: 10;
+    }
+
+    .logo {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .logo span { color: var(--text); font-weight: 500; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface2); color: var(--text); }
+
+    .add-fab {
+      position: fixed;
+      bottom: max(env(safe-area-inset-bottom), 20px);
+      right: 20px;
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+      z-index: 50;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .add-fab:hover { transform: scale(1.06); box-shadow: 0 6px 32px rgba(0,0,0,0.6); }
+    .add-fab:active { transform: scale(0.96); }
+
+    /* MATRIX GRID */
+    .matrix-labels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 10px;
+      padding: 14px 16px 6px;
+    }
+    .axis-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 16px 80px;
+      flex: 1;
+    }
+
+    .quadrant {
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border);
+      padding: 14px 13px 13px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .quadrant::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      opacity: 0.4;
+    }
+    .q1 { background: var(--q1-bg); border-color: rgba(107,76,18,0.4); }
+    .q1::before { background: radial-gradient(ellipse at 0% 0%, rgba(245,166,35,0.08) 0%, transparent 70%); }
+    .q2 { background: var(--q2-bg); border-color: rgba(26,92,58,0.4); }
+    .q2::before { background: radial-gradient(ellipse at 100% 0%, rgba(52,199,123,0.08) 0%, transparent 70%); }
+    .q3 { background: var(--q3-bg); border-color: rgba(26,46,107,0.4); }
+    .q3::before { background: radial-gradient(ellipse at 0% 100%, rgba(91,138,245,0.08) 0%, transparent 70%); }
+    .q4 { background: var(--q4-bg); border-color: rgba(74,45,107,0.4); }
+    .q4::before { background: radial-gradient(ellipse at 100% 100%, rgba(168,85,247,0.08) 0%, transparent 70%); }
+
+    .q-meta { position: relative; z-index: 1; margin-bottom: 10px; }
+    .q-action {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .q1 .q-action { color: var(--q1-accent); }
+    .q2 .q-action { color: var(--q2-accent); }
+    .q3 .q-action { color: var(--q3-accent); }
+    .q4 .q-action { color: var(--q4-accent); }
+
+    .q-title {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .task-list { display: flex; flex-direction: column; gap: 5px; position: relative; z-index: 1; flex: 1; }
+
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 8px;
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .task:hover { background: rgba(255,255,255,0.07); }
+    .task.done { opacity: 0.4; }
+    .task.done .task-text { text-decoration: line-through; }
+
+    .task-check {
+      width: 14px; height: 14px; flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid;
+      margin-top: 1px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px;
+      transition: background 0.15s;
+    }
+    .q1 .task-check { border-color: var(--q1-accent); color: var(--q1-accent); }
+    .q2 .task-check { border-color: var(--q2-accent); color: var(--q2-accent); }
+    .q3 .task-check { border-color: var(--q3-accent); color: var(--q3-accent); }
+    .q4 .task-check { border-color: var(--q4-accent); color: var(--q4-accent); }
+    .task.done .task-check { background: currentColor; }
+    .task-check svg { width: 8px; height: 8px; }
+
+    .task-text { flex: 1; font-size: 12px; line-height: 1.45; color: var(--text); word-break: break-word; }
+    .task-date {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .task-del {
+      background: none; border: none; color: var(--text-dim);
+      cursor: pointer; font-size: 14px; line-height: 1;
+      opacity: 0; transition: opacity 0.15s;
+      padding: 0 1px; flex-shrink: 0;
+    }
+    .task:hover .task-del { opacity: 1; }
+    .task-del:hover { color: #f87171; }
+
+    .empty {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      font-style: italic;
+      padding: 4px 2px;
+    }
+
+    .q-count {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-top: 8px;
+      text-align: right;
+      position: relative; z-index: 1;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex; align-items: flex-end; justify-content: center;
+      animation: fadeIn 0.15s ease;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: var(--surface);
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 20px 20px max(env(safe-area-inset-bottom), 24px);
+      width: 100%; max-width: 480px;
+      animation: slideUp 0.22s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+    @media (min-width: 600px) {
+      .modal { border-radius: var(--radius); padding: 24px; }
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    .modal-handle {
+      width: 36px; height: 3px;
+      background: var(--border-strong);
+      border-radius: 2px;
+      margin: 0 auto 18px;
+    }
+    @media (min-width: 600px) { .modal-handle { display: none; } }
+
+    .modal h3 {
+      font-size: 15px; font-weight: 500;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .modal input, .modal textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 0.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: var(--sans);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      resize: none;
+    }
+    .modal input:focus, .modal textarea:focus { border-color: rgba(255,255,255,0.3); }
+    .modal input { margin-bottom: 12px; }
+
+    .quad-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6px; margin: 14px 0;
+    }
+    .quad-opt {
+      padding: 10px 10px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .quad-opt .opt-action {
+      font-family: var(--mono);
+      font-size: 9px; letter-spacing: 0.1em;
+      text-transform: uppercase; font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .quad-opt .opt-label { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+
+    .q1-opt { background: var(--q1-tag); }
+    .q1-opt .opt-action { color: var(--q1-accent); }
+    .q1-opt.selected { border-color: var(--q1-accent); }
+
+    .q2-opt { background: var(--q2-tag); }
+    .q2-opt .opt-action { color: var(--q2-accent); }
+    .q2-opt.selected { border-color: var(--q2-accent); }
+
+    .q3-opt { background: var(--q3-tag); }
+    .q3-opt .opt-action { color: var(--q3-accent); }
+    .q3-opt.selected { border-color: var(--q3-accent); }
+
+    .q4-opt { background: var(--q4-tag); }
+    .q4-opt .opt-action { color: var(--q4-accent); }
+    .q4-opt.selected { border-color: var(--q4-accent); }
+
+    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    .btn { padding: 9px 18px; border-radius: var(--radius-sm); font-size: 13px; font-family: var(--sans); cursor: pointer; font-weight: 400; }
+    .btn-ghost { background: none; border: 0.5px solid var(--border-strong); color: var(--text-muted); }
+    .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.3); }
+    .btn-primary { background: var(--text); color: var(--bg); border: none; font-weight: 500; }
+    .btn-primary:disabled { opacity: 0.3; cursor: default; }
+
+    /* STATS BAR */
+    .stats-bar {
+      display: flex; gap: 16px;
+      padding: 10px 16px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stats-bar::-webkit-scrollbar { display: none; }
+    .stat { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .stat-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .stat-label { font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+    .stat-val { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--text-muted); }
+
+    /* FILTER */
+    .filter-bar {
+      display: flex; gap: 6px;
+      padding: 10px 16px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border);
+      background: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .filter-chip.active { background: var(--surface2); color: var(--text); border-color: var(--border-strong); }
+
+    @media (min-width: 768px) {
+      header { padding: 20px 24px 0; }
+      .matrix { gap: 12px; padding: 0 20px 40px; }
+      .matrix-labels { padding: 16px 20px 8px; }
+      .quadrant { padding: 18px 16px 16px; min-height: 240px; }
+      .stats-bar { padding: 12px 20px 0; }
+      .filter-bar { padding: 10px 20px 6px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span>Focus</span> Matrix</div>
+    <div class="header-actions">
+      <button class="icon-btn" id="clear-done-btn" title="Erledigte löschen" onclick="clearDone()">✓</button>
+    </div>
+  </header>
+
+  <div class="stats-bar" id="stats-bar"></div>
+
+  <div class="filter-bar">
+    <button class="filter-chip active" data-filter="all" onclick="setFilter('all',this)">Alle</button>
+    <button class="filter-chip" data-filter="open" onclick="setFilter('open',this)">Offen</button>
+    <button class="filter-chip" data-filter="done" onclick="setFilter('done',this)">Erledigt</button>
+  </div>
+
+  <div class="matrix-labels">
+    <div class="axis-label">↑ Wichtig</div>
+    <div class="axis-label">↑ Wichtig</div>
+  </div>
+
+  <div class="matrix" id="matrix"></div>
+
+  <button class="add-fab" onclick="openModal()" aria-label="Aufgabe hinzufügen">+</button>
+</div>
+
+<script>
+const QUADS = [
+  { id:'q1', action:'Sofort erledigen', title:'Dringend & Wichtig', cls:'q1', optCls:'q1-opt' },
+  { id:'q2', action:'Einplanen',        title:'Wichtig, nicht dringend', cls:'q2', optCls:'q2-opt' },
+  { id:'q3', action:'Delegieren',       title:'Dringend, nicht wichtig', cls:'q3', optCls:'q3-opt' },
+  { id:'q4', action:'Eliminieren',      title:'Weder noch', cls:'q4', optCls:'q4-opt' },
+];
+
+let currentFilter = 'all';
+let selectedQuad = 'q1';
+
+function load() { try { return JSON.parse(localStorage.getItem('fm_v2') || '[]'); } catch { return []; } }
+function save(t) { try { localStorage.setItem('fm_v2', JSON.stringify(t)); } catch {} }
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function clearDone() {
+  const tasks = load().filter(t => !t.done);
+  save(tasks); render();
+}
+
+function toggleDone(id) {
+  const tasks = load();
+  const t = tasks.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  save(tasks); render();
+}
+
+function del(id) {
+  save(load().filter(t => t.id !== id));
+  render();
+}
+
+function render() {
+  const allTasks = load();
+  const tasks = allTasks.filter(t => {
+    if (currentFilter === 'open') return !t.done;
+    if (currentFilter === 'done') return t.done;
+    return true;
+  });
+
+  // Stats
+  const total = allTasks.length;
+  const done = allTasks.filter(t => t.done).length;
+  const statsBar = document.getElementById('stats-bar');
+  const statDots = ['#f5a623','#34c77b','#5b8af5','#a855f7'];
+  statsBar.innerHTML = QUADS.map((q,i) => {
+    const n = allTasks.filter(t => t.quad === q.id).length;
+    return `<div class="stat">
+      <div class="stat-dot" style="background:${statDots[i]}"></div>
+      <span class="stat-label">${q.action}</span>
+      <span class="stat-val">${n}</span>
+    </div>`;
+  }).join('') + `<div class="stat"><span class="stat-label" style="margin-left:8px">✓ ${done}/${total}</span></div>`;
+
+  // Matrix
+  const matrix = document.getElementById('matrix');
+  matrix.innerHTML = QUADS.map(q => {
+    const qTasks = tasks.filter(t => t.quad === q.id);
+    return `<div class="quadrant ${q.cls}">
+      <div class="q-meta">
+        <div class="q-action">${q.action}</div>
+        <div class="q-title">${q.title}</div>
+      </div>
+      <div class="task-list">
+        ${qTasks.length === 0
+          ? `<span class="empty">— leer —</span>`
+          : qTasks.map(t => `
+          <div class="task${t.done?' done':''}" id="task-${t.id}">
+            <div class="task-check" onclick="toggleDone('${t.id}')">
+              ${t.done ? `<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg>` : ''}
+            </div>
+            <span class="task-text">${esc(t.text)}</span>
+            <span class="task-date">${fmtDate(t.created)}</span>
+            <button class="task-del" onclick="del('${t.id}')" title="Löschen">×</button>
+          </div>`).join('')}
+      </div>
+      <div class="q-count">${qTasks.length > 0 ? qTasks.length + ' Aufgabe' + (qTasks.length > 1 ? 'n' : '') : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function fmtDate(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'heute';
+  const diff = Math.round((now - d) / 86400000);
+  if (diff === 1) return 'gestern';
+  if (diff < 7) return `vor ${diff}d`;
+  return d.toLocaleDateString('de-DE', { day:'numeric', month:'short' });
+}
+
+function openModal() {
+  selectedQuad = 'q1';
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.id = 'modal-backdrop';
+  backdrop.onclick = e => { if (e.target === backdrop) closeModal(); };
+  backdrop.innerHTML = `
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h3>Neue Aufgabe</h3>
+      <input type="text" id="task-input" placeholder="Was steht an?" maxlength="140" autocomplete="off" />
+      <div class="quad-grid">
+        ${QUADS.map(q => `
+          <div class="quad-opt ${q.optCls}${q.id==='q1'?' selected':''}" onclick="selectQuad('${q.id}',this)">
+            <div class="opt-action">${q.action}</div>
+            <div class="opt-label">${q.title}</div>
+          </div>`).join('')}
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal()">Abbrechen</button>
+        <button class="btn btn-primary" id="save-btn" onclick="addTask()">Hinzufügen</button>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+  setTimeout(() => document.getElementById('task-input')?.focus(), 60);
+  document.getElementById('task-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+    if (e.key === 'Escape') closeModal();
+  });
+}
+
+function selectQuad(id, el) {
+  selectedQuad = id;
+  document.querySelectorAll('.quad-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function closeModal() { document.getElementById('modal-backdrop')?.remove(); }
+
+function addTask() {
+  const input = document.getElementById('task-input');
+  const text = (input?.value || '').trim();
+  if (!text) return;
+  const tasks = load();
+  tasks.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), text, quad: selectedQuad, created: Date.now(), done: false });
+  save(tasks); closeModal(); render();
+}
+
+render();
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
